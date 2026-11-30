@@ -6,6 +6,8 @@ const path = require('node:path');
 
 // Giao diện chia tab: mở tab trước khi thao tác với nội dung bên trong.
 const openTab = (page, name) => page.getByRole('tab', { name, exact: true }).click();
+// Ô từ khóa bắt buộc phân biệt với ô email cảnh báo được giữ ẩn trong DOM sau khi mở tab Cảnh báo.
+const keywordsField = (page) => page.getByRole('textbox', { name: 'Từ khóa (mỗi dòng một từ)' });
 // Bình luận hiển thị nội dung và chỉ số ở hai dòng của cùng một mục.
 const sampleComments = (page) => page.locator('li:visible', { hasText: 'sample comment' }).filter({ hasText: 'Thích: 2' });
 (async () => {
@@ -32,7 +34,7 @@ const sampleComments = (page) => page.locator('li:visible', { hasText: 'sample c
     await page.getByText('Đang tải dữ liệu…').waitFor({ state: 'hidden' });
     const brandName = `Browser Test ${Date.now()}`;
     await page.locator('input[maxlength="200"]').fill(brandName);
-    await page.locator('textarea').fill('coffee');
+    await keywordsField(page).fill('coffee');
     await page.locator('form button[type=submit], form button:not([type])').last().click();
     await page.getByRole('status').waitFor();
     let configFailed = false;
@@ -89,17 +91,17 @@ const sampleComments = (page) => page.locator('li:visible', { hasText: 'sample c
     await analysis.getByText('Yêu cầu quá thời gian xử lý; kết quả đến muộn không được lưu.').waitFor();
     await page.unroute('**/analyses**');
     await openTab(page, 'Cấu hình');
-    assert.equal(await page.locator('textarea').isDisabled(), true);
+    assert.equal(await keywordsField(page).isDisabled(), true);
     await page.getByRole('button', { name: 'Thử tải lại cấu hình' }).click();
-    await page.waitForFunction(() => !document.querySelector('textarea')?.disabled);
+    await page.waitForFunction(() => !document.querySelector('textarea[required]')?.disabled);
     await page.unroute('**/brands/*/tracking');
-    await page.locator('textarea').fill('coffee\nnew keyword');
+    await keywordsField(page).fill('coffee\nnew keyword');
     await page.getByRole('button', { name: 'Lưu thay đổi' }).click();
     await page.getByText('Đã lưu. Lịch hoạt động khi dịch vụ lịch được bật.').waitFor();
     await page.getByRole('button', { name: brandName, exact: true }).click();
     await openTab(page, 'Cấu hình');
-    await page.waitForFunction(() => document.querySelector('textarea')?.value.includes('new keyword'));
-    assert.match(await page.locator('textarea').inputValue(), /new keyword/);
+    await page.waitForFunction(() => document.querySelector('textarea[required]')?.value.includes('new keyword'));
+    assert.match(await keywordsField(page).inputValue(), /new keyword/);
     const queuedResponse = page.waitForResponse((response) => response.request().method() === 'POST' && /\/brands\/[^/]+\/runs$/.test(new URL(response.url()).pathname));
     await openTab(page, 'Phiên tracking');
     await page.getByRole('button', { name: /Thu thập ngay/ }).click();
@@ -160,7 +162,7 @@ const sampleComments = (page) => page.locator('li:visible', { hasText: 'sample c
     await page.locator('form button').click();
     const retryName = `Retry Test ${Date.now()}`;
     await page.locator('input[maxlength="200"]').fill(retryName);
-    await page.locator('textarea').fill('coffee');
+    await keywordsField(page).fill('coffee');
     let failed = false;
     let creates = 0;
     await page.route('**/brands**', async (route) => {
@@ -178,7 +180,7 @@ const sampleComments = (page) => page.locator('li:visible', { hasText: 'sample c
     await page.unroute('**/brands**');
     const ambiguousName = `Ambiguous Test ${Date.now()}`;
     await page.locator('input[maxlength="200"]').fill(ambiguousName);
-    await page.locator('textarea').fill('coffee');
+    await keywordsField(page).fill('coffee');
     await page.route('**/brands', async (route) => {
       if (route.request().method() === 'POST') {
         await route.fetch();

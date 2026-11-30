@@ -1,5 +1,7 @@
 # Giai đoạn 1 — Phạm vi và frontend
 
+**30/11/2026 — Sửa kịch bản kiểm thử `browser-smoke.cjs`:** Cập nhật bộ chọn ô từ khóa sang `getByRole('textbox', { name: 'Từ khóa (mỗi dòng một từ)' })` và `textarea[required]` để không đụng ô email cảnh báo ẩn trong DOM sau khi mở tab Cảnh báo; chi tiết tại [sổ vấn đề kỹ thuật](../../developer/2026-11-29_browser-smoke-textarea.md). Build, 18 kiểm thử đơn vị và `browser-smoke.cjs` trên Chrome headless cục bộ đạt.
+
 **27/11/2026 — Giao diện kết nối chia tab:** Theo góp ý "xấu, nhiều chữ", giao diện kết nối backend chuyển từ một trang dài sang thanh nhãn hàng bên trái và 6 tab, kèm biểu đồ tỷ lệ tiêu cực theo lần thu thập. Logic API giữ nguyên. Thiết kế xem [DESIGN.md](../../frontend/DESIGN.md#bản-3--giao-diện-kết-nối-backend-2711).
 - Đã kiểm chứng: build, 18 kiểm thử đơn vị (1 bỏ qua như trước), Chrome cục bộ với FastAPI xác thực giả và PostgreSQL 18 tạm: `demo-minute-browser.cjs`, `demo-browser.cjs`, `browser-smoke.cjs` đạt sau khi thêm bước mở tab.
 - Đã tải lên CloudFront demo ngày 27/11; trang mở và chuyển Cognito đúng. Chưa chạy lại các script AWS (`aws-demo-*.cjs`, `cognito-browser.cjs`) trên bản mới.
